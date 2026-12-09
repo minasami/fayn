@@ -210,7 +210,12 @@ export default function MedicinePage() {
               <li key={c.id} className="flex justify-between">
                 <span>{c.pharmacy_name}</span>
                 <span className="text-ink/60">
-                  {districtName(c.district)} · لحد {timeAgo(c.expires_at).replace(" ago", "")}
+                  {districtName(c.district)} · فاضل{" "}
+                  {Math.max(
+                    1,
+                    Math.round((new Date(c.expires_at).getTime() - Date.now()) / 3600000),
+                  )}{" "}
+                  ساعة
                 </span>
               </li>
             ))}

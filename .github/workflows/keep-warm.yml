@@ -1,0 +1,25 @@
+name: keep-warm
+
+# Amplify's Basic plan pauses a backend that has not been used for 7 days.
+# Judging runs for weeks after submission, so this scheduled ping keeps the
+# free-tier backend awake. It sends no data and costs nothing.
+#
+# Update APP_URL after the production deploy.
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+env:
+  APP_URL: https://preview-o254--fayn.amplify.app
+  BACKEND_URL: https://source-upload-871876--fayn.backend.amplify.app
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the site and the backend health endpoint
+        run: |
+          echo "app: $(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/")"
+          echo "backend health: $(curl -s -o /dev/null -w '%{http_code}' "$BACKEND_URL/health")"
