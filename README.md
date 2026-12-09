@@ -85,7 +85,8 @@ This app was built for the **AWS Amplify Your Ideas** competition on AWS Builder
 Center.
 
 - Demo video (2:02, English): https://www.youtube.com/watch?v=HEM1Kwnspuc
-- Written article: published on AWS Builder Center as part of the submission.
+- Written article: part of the entry, and it will be linked here once it is
+  published on AWS Builder Center.
 
 ## Licence
 
