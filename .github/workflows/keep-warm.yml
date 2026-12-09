@@ -4,16 +4,14 @@ name: keep-warm
 # Judging runs for weeks after submission, so this scheduled ping keeps the
 # free-tier backend awake. It sends no data and costs nothing.
 #
-# Update APP_URL after the production deploy.
-
 on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
 
 env:
-  APP_URL: https://preview-o254--fayn.amplify.app
-  BACKEND_URL: https://source-upload-871876--fayn.backend.amplify.app
+  APP_URL: https://fayn.amplify.app
+  BACKEND_URL: https://fayn.backend.amplify.app
 
 jobs:
   ping:
