@@ -82,9 +82,10 @@ every six hours. It sends no data and costs nothing.
 ## Hackathon entry
 
 This app was built for the **AWS Amplify Your Ideas** competition on AWS Builder
-Center. The entry includes a written article on Builder Center and a demo video
-under three minutes that walks through the app. Links will be added here once the
-submission is published.
+Center.
+
+- Demo video (2:02, English): https://www.youtube.com/watch?v=HEM1Kwnspuc
+- Written article: published on AWS Builder Center as part of the submission.
 
 ## Licence
 
