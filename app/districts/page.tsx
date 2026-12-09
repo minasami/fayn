@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { backend, timeAgo, type District, type Medicine, type Stat } from "@/lib/backend";
+import { districtName, useI18n } from "@/lib/i18n";
 
 export default function DistrictsPage() {
+  const { t, locale } = useI18n();
   const [districts, setDistricts] = useState<District[]>([]);
   const [stats, setStats] = useState<Stat[]>([]);
   const [medicines, setMedicines] = useState<Record<number, Medicine>>({});
@@ -45,13 +47,10 @@ export default function DistrictsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">خريطة النقص</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
-        كل منطقة وبياناتها في آخر ٣٠ يوم. «ناقص» يعني بلاغين «مش موجود» أو أكتر
-        من غير أي بلاغ توفر في نفس المدة.
-      </p>
+      <h1 className="text-2xl font-bold sm:text-3xl">{t("dist.title")}</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">{t("dist.lede")}</p>
 
-      {!ready && <p className="mt-6 text-sm text-ink/50">بنحمّل الخريطة…</p>}
+      {!ready && <p className="mt-6 text-sm text-ink/50">{t("dist.loading")}</p>}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {districts.map((d) => {
@@ -65,31 +64,32 @@ export default function DistrictsPage() {
           return (
             <section key={d.id} className="rounded-3xl border border-line bg-white p-5">
               <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-bold">{d.name_ar}</h2>
+                <h2 className="text-lg font-bold">{districtName(d, locale)}</h2>
                 <span className="text-xs text-ink/50">{d.governorate}</span>
               </div>
               <p className="mt-1 text-xs text-ink/60">
-                {found} بلاغ توفر · {missing} بلاغ نقص · {rows.length} دوا فيه بيانات
+                {found} {t("dist.foundReports")} · {missing} {t("dist.missingReports")} ·{" "}
+                {rows.length} {t("dist.medsWithData")}
               </p>
               {shortages.length > 0 ? (
                 <ul className="mt-3 space-y-1 text-sm">
                   {shortages.map((s) => (
-                    <li key={s.medicine_id} className="flex items-center justify-between">
+                    <li key={s.medicine_id} className="flex items-center justify-between gap-2">
                       <Link href={`/m/${s.medicine_id}`} className="hover:text-teal">
-                        {medicines[s.medicine_id]?.name_ar ||
-                          medicines[s.medicine_id]?.name_en ||
-                          `#${s.medicine_id}`}
+                        {locale === "ar"
+                          ? medicines[s.medicine_id]?.name_ar ||
+                            medicines[s.medicine_id]?.name_en ||
+                            `#${s.medicine_id}`
+                          : medicines[s.medicine_id]?.name_en || `#${s.medicine_id}`}
                       </Link>
                       <span className="text-xs text-amber">
-                        {s.missing_reports} بلاغ · {timeAgo(s.last_report_at)}
+                        {s.missing_reports} · {timeAgo(s.last_report_at)}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-xs text-ink/50">
-                  مفيش أدوية متسجلة كناقصة هنا لسه.
-                </p>
+                <p className="mt-3 text-xs text-ink/50">{t("dist.none")}</p>
               )}
             </section>
           );

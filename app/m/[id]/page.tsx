@@ -13,10 +13,12 @@ import {
   type Stat,
   type StockConfirmation,
 } from "@/lib/backend";
+import { districtName, useI18n } from "@/lib/i18n";
 
 export default function MedicinePage() {
   const params = useParams<{ id: string }>();
   const id = Number(params?.id);
+  const { t, locale } = useI18n();
 
   const [medicine, setMedicine] = useState<Medicine | null>(null);
   const [stats, setStats] = useState<Stat[]>([]);
@@ -72,7 +74,7 @@ export default function MedicinePage() {
   async function submitReport(e: React.FormEvent) {
     e.preventDefault();
     if (!district) {
-      setNotice("اختار المنطقة الأول.");
+      setNotice(t("med.needDistrict"));
       return;
     }
     setSaving(true);
@@ -89,20 +91,20 @@ export default function MedicinePage() {
       });
     setSaving(false);
     if (error) {
-      setNotice("البلاغ مروحش، جرّب تاني.");
+      setNotice(t("med.reportFailed"));
       return;
     }
     setPrice("");
     setPharmacy("");
     setNote("");
-    setNotice("شكرًا، البلاغ اتسجل.");
+    setNotice(t("med.reportOk"));
     load();
   }
 
   async function submitConfirmation(e: React.FormEvent) {
     e.preventDefault();
     if (!confirmPharmacy.trim() || !confirmDistrict) {
-      setNotice("اكتب اسم الصيدلية والمنطقة.");
+      setNotice(t("med.stockNeed"));
       return;
     }
     setConfirming(true);
@@ -114,21 +116,23 @@ export default function MedicinePage() {
     });
     setConfirming(false);
     if (error) {
-      setNotice("التأكيد مروحش، جرّب تاني.");
+      setNotice(t("med.stockFailed"));
       return;
     }
     setConfirmPharmacy("");
-    setNotice("اتأكد إن الدوا متوفر لمدة ٤٨ ساعة.");
+    setNotice(t("med.stockOk"));
     load();
   }
 
-  const districtName = (key: string) =>
-    districts.find((d) => d.id === key)?.name_ar ?? key;
+  const dName = (key: string) => {
+    const d = districts.find((x) => x.id === key);
+    return d ? districtName(d, locale) : key;
+  };
 
   if (!medicine) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center text-ink/60">
-        بنجيب بيانات الدوا…
+        {t("med.loading")}
       </div>
     );
   }
@@ -139,11 +143,13 @@ export default function MedicinePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <Link href="/" className="text-xs text-ink/50 hover:text-teal">
-        ← رجوع للبحث
+        {t("med.back")}
       </Link>
 
       <header className="mt-3 rounded-3xl border border-line bg-white p-6">
-        <h1 className="text-2xl font-bold sm:text-3xl">{medicine.name_ar || medicine.name_en}</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          {locale === "ar" ? medicine.name_ar || medicine.name_en : medicine.name_en}
+        </h1>
         <p className="mt-1 text-sm text-ink/60">
           {medicine.name_en}
           {medicine.strength ? ` · ${medicine.strength}` : ""}
@@ -151,39 +157,37 @@ export default function MedicinePage() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           <span className="rounded-full bg-teal/10 px-3 py-1 font-semibold text-teal">
-            {totalFound} بلاغ توفر
+            {totalFound} {t("med.foundReports")}
           </span>
           <span className="rounded-full bg-amber/10 px-3 py-1 font-semibold text-amber">
-            {totalMissing} بلاغ نقص
+            {totalMissing} {t("med.missingReports")}
           </span>
-          <span className="rounded-full bg-sand px-3 py-1 text-ink/60">
-            آخر ٣٠ يوم
-          </span>
+          <span className="rounded-full bg-sand px-3 py-1 text-ink/60">{t("med.last30")}</span>
         </div>
       </header>
 
       <section className="mt-6">
-        <h2 className="text-lg font-bold">السعر والتوفر بالمنطقة</h2>
+        <h2 className="text-lg font-bold">{t("med.byDistrict")}</h2>
         {stats.length === 0 ? (
           <p className="mt-2 rounded-2xl border border-dashed border-line bg-white p-4 text-sm text-ink/60">
-            مفيش بلاغات لسه على الدوا ده. كن أول واحد يبلّغ.
+            {t("med.noReports")}
           </p>
         ) : (
-          <div className="mt-3 overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="mt-3 overflow-x-auto rounded-2xl border border-line bg-white">
             <table className="w-full text-sm">
               <thead className="bg-sand text-xs text-ink/60">
                 <tr>
-                  <th className="p-3 text-right font-medium">المنطقة</th>
-                  <th className="p-3 text-right font-medium">وسيط السعر</th>
-                  <th className="p-3 text-right font-medium">المدى</th>
-                  <th className="p-3 text-right font-medium">توفر / نقص</th>
-                  <th className="p-3 text-right font-medium">آخر بلاغ</th>
+                  <th className="p-3 text-start font-medium">{t("med.thDistrict")}</th>
+                  <th className="p-3 text-start font-medium">{t("med.thMedian")}</th>
+                  <th className="p-3 text-start font-medium">{t("med.thRange")}</th>
+                  <th className="p-3 text-start font-medium">{t("med.thCounts")}</th>
+                  <th className="p-3 text-start font-medium">{t("med.thLast")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {stats.map((s) => (
                   <tr key={`${s.medicine_id}-${s.district}`}>
-                    <td className="p-3 font-medium">{districtName(s.district)}</td>
+                    <td className="p-3 font-medium">{dName(s.district)}</td>
                     <td className="p-3">{egp(s.median_price)}</td>
                     <td className="p-3 text-ink/70">
                       {s.min_price === null ? "—" : `${egp(s.min_price)} – ${egp(s.max_price)}`}
@@ -204,18 +208,18 @@ export default function MedicinePage() {
 
       {confirmations.length > 0 && (
         <section className="mt-6 rounded-2xl border border-teal/30 bg-teal/5 p-5">
-          <h2 className="text-sm font-bold text-teal">صيدليات قالت إن الدوا متوفر دلوقتي</h2>
+          <h2 className="text-sm font-bold text-teal">{t("med.inStock")}</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {confirmations.map((c) => (
-              <li key={c.id} className="flex justify-between">
+              <li key={c.id} className="flex justify-between gap-3">
                 <span>{c.pharmacy_name}</span>
                 <span className="text-ink/60">
-                  {districtName(c.district)} · فاضل{" "}
+                  {dName(c.district)} · {t("med.hoursLeft")}{" "}
                   {Math.max(
                     1,
                     Math.round((new Date(c.expires_at).getTime() - Date.now()) / 3600000),
                   )}{" "}
-                  ساعة
+                  {t("med.hoursWord")}
                 </span>
               </li>
             ))}
@@ -225,19 +229,19 @@ export default function MedicinePage() {
 
       <section className="mt-8 grid gap-6 sm:grid-cols-2">
         <form onSubmit={submitReport} className="rounded-3xl border border-line bg-white p-5">
-          <h2 className="text-lg font-bold">بلّغ بالسعر أو النقص</h2>
-          <p className="mt-1 text-xs text-ink/60">مجهول تمامًا — مفيش حساب ولا اسم.</p>
+          <h2 className="text-lg font-bold">{t("med.reportTitle")}</h2>
+          <p className="mt-1 text-xs text-ink/60">{t("med.reportSub")}</p>
 
-          <label className="mt-4 block text-xs font-semibold">المنطقة</label>
+          <label className="mt-4 block text-xs font-semibold">{t("med.district")}</label>
           <select
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
             className="mt-1 w-full rounded-xl border border-line bg-sand px-3 py-2 text-sm"
           >
-            <option value="">اختار المنطقة</option>
+            <option value="">{t("med.chooseDistrict")}</option>
             {districts.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name_ar} — {d.governorate}
+                {districtName(d, locale)} — {d.governorate}
               </option>
             ))}
           </select>
@@ -250,7 +254,7 @@ export default function MedicinePage() {
                 found === "yes" ? "border-teal bg-teal text-white" : "border-line bg-sand"
               }`}
             >
-              لقيته
+              {t("med.found")}
             </button>
             <button
               type="button"
@@ -259,36 +263,36 @@ export default function MedicinePage() {
                 found === "no" ? "border-amber bg-amber text-white" : "border-line bg-sand"
               }`}
             >
-              مش موجود
+              {t("med.missing")}
             </button>
           </div>
 
           {found === "yes" && (
             <>
-              <label className="mt-3 block text-xs font-semibold">دفعت كام؟ (جنيه)</label>
+              <label className="mt-3 block text-xs font-semibold">{t("med.priceLabel")}</label>
               <input
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 inputMode="decimal"
-                placeholder="مثال: 45"
+                placeholder={t("med.pricePlaceholder")}
                 className="mt-1 w-full rounded-xl border border-line bg-sand px-3 py-2 text-sm"
               />
             </>
           )}
 
-          <label className="mt-3 block text-xs font-semibold">الصيدلية (اختياري)</label>
+          <label className="mt-3 block text-xs font-semibold">{t("med.pharmacyLabel")}</label>
           <input
             value={pharmacy}
             onChange={(e) => setPharmacy(e.target.value)}
-            placeholder="اسم الصيدلية والشارع"
+            placeholder={t("med.pharmacyPlaceholder")}
             className="mt-1 w-full rounded-xl border border-line bg-sand px-3 py-2 text-sm"
           />
 
-          <label className="mt-3 block text-xs font-semibold">ملاحظة (اختياري)</label>
+          <label className="mt-3 block text-xs font-semibold">{t("med.noteLabel")}</label>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="مثال: بديل متاح، أو السعر اتغير"
+            placeholder={t("med.notePlaceholder")}
             className="mt-1 w-full rounded-xl border border-line bg-sand px-3 py-2 text-sm"
           />
 
@@ -297,33 +301,31 @@ export default function MedicinePage() {
             disabled={saving}
             className="mt-4 w-full rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white hover:bg-teal-dark disabled:opacity-50"
           >
-            {saving ? "بنبعت…" : "ابعت البلاغ"}
+            {saving ? t("med.sending") : t("med.send")}
           </button>
         </form>
 
         <div className="rounded-3xl border border-line bg-white p-5">
-          <h2 className="text-lg font-bold">صيدلي؟ أكّد التوفر</h2>
+          <h2 className="text-lg font-bold">{t("med.stockTitle")}</h2>
           {signedIn ? (
             <form onSubmit={submitConfirmation}>
-              <p className="mt-1 text-xs text-ink/60">
-                التأكيد بيظهر ٤٨ ساعة وبعدها بيختفي لوحده.
-              </p>
-              <label className="mt-4 block text-xs font-semibold">اسم الصيدلية</label>
+              <p className="mt-1 text-xs text-ink/60">{t("med.stockSub")}</p>
+              <label className="mt-4 block text-xs font-semibold">{t("med.pharmacyName")}</label>
               <input
                 value={confirmPharmacy}
                 onChange={(e) => setConfirmPharmacy(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-line bg-sand px-3 py-2 text-sm"
               />
-              <label className="mt-3 block text-xs font-semibold">المنطقة</label>
+              <label className="mt-3 block text-xs font-semibold">{t("med.district")}</label>
               <select
                 value={confirmDistrict}
                 onChange={(e) => setConfirmDistrict(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-line bg-sand px-3 py-2 text-sm"
               >
-                <option value="">اختار المنطقة</option>
+                <option value="">{t("med.chooseDistrict")}</option>
                 {districts.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.name_ar}
+                    {districtName(d, locale)}
                   </option>
                 ))}
               </select>
@@ -332,20 +334,17 @@ export default function MedicinePage() {
                 disabled={confirming}
                 className="mt-4 w-full rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {confirming ? "بنأكد…" : "الدوا عندي دلوقتي"}
+                {confirming ? t("med.stockBusy") : t("med.stockButton")}
               </button>
             </form>
           ) : (
             <div className="mt-3 text-sm text-ink/70">
-              <p>
-                تأكيد التوفر متاح للحسابات المسجّلة، عشان مايبقاش أي حد يكتب اسم
-                صيدلية مش بتاعته.
-              </p>
+              <p>{t("med.stockGated")}</p>
               <Link
                 href="/account"
                 className="mt-3 inline-block rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white"
               >
-                سجّل الدخول
+                {t("med.signIn")}
               </Link>
             </div>
           )}
@@ -354,22 +353,20 @@ export default function MedicinePage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-lg font-bold">آخر البلاغات</h2>
+        <h2 className="text-lg font-bold">{t("med.recent")}</h2>
         <ul className="mt-3 space-y-2">
-          {reports.length === 0 && (
-            <li className="text-sm text-ink/60">مفيش بلاغات لسه.</li>
-          )}
+          {reports.length === 0 && <li className="text-sm text-ink/60">{t("med.noRecent")}</li>}
           {reports.map((r) => (
             <li
               key={r.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-4 py-3 text-sm"
             >
               <span className="font-medium">
-                {districtName(r.district)}
+                {dName(r.district)}
                 {r.pharmacy ? ` · ${r.pharmacy}` : ""}
               </span>
               <span className={r.found ? "text-teal" : "text-amber"}>
-                {r.found ? `متوفر · ${egp(r.price_egp)}` : "مش موجود"}
+                {r.found ? `${t("med.inStockWord")} · ${egp(r.price_egp)}` : t("med.missing")}
               </span>
               <span className="text-xs text-ink/50">{timeAgo(r.created_at)}</span>
               {r.note && <span className="w-full text-xs text-ink/60">{r.note}</span>}
